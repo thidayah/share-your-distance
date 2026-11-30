@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/i18n';
 
-const REDIRECT_DELAY_SECONDS = 30;
+const REDIRECT_DELAY_SECONDS = 15;
 
 interface OrderData {
   registration_number: string;

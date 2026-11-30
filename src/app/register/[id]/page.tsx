@@ -11,6 +11,8 @@ import { TypesCategory } from '@/types/database';
 import { useLanguage } from '@/lib/i18n';
 import { isValidStravaUrl } from '@/lib/strava';
 import { normalizeIndonesianPhone } from '@/lib/phone';
+import { isCategorySoldOut, isRegistrationClosed } from '@/lib/registrationAvailability';
+import type { RegistrationUnavailableReason } from '@/lib/registrationAvailability';
 
 type FormStep = 'personal' | 'emergency' | 'summary' | 'payment';
 
@@ -75,6 +77,8 @@ export default function RegistrationPage() {
   const [isLoading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [category, setCategory] = useState<TypesCategory | null>(null);
+  const [registrationUnavailableReason, setRegistrationUnavailableReason] =
+    useState<RegistrationUnavailableReason | null>(null);
   const [currentStep, setCurrentStep] = useState<FormStep>('personal');
   const [isAgreed, setAgreed] = useState(false);
   const [isSummaryExpanded, setSummaryExpanded] = useState(false);
@@ -121,6 +125,11 @@ export default function RegistrationPage() {
           console.error('Error fetching category:', error);
         } else {
           setCategory(data);
+          if (isRegistrationClosed()) {
+            setRegistrationUnavailableReason('registration_closed');
+          } else if (isCategorySoldOut(data)) {
+            setRegistrationUnavailableReason('sold_out');
+          }
         }
       } catch (err) {
         console.error('Error:', err);
@@ -350,6 +359,14 @@ export default function RegistrationPage() {
 
       const result = await response.json();
       if (!response.ok) {
+        if (result.code === 'REGISTRATION_CLOSED') {
+          setRegistrationUnavailableReason('registration_closed');
+          return;
+        }
+        if (result.code === 'CATEGORY_SOLD_OUT') {
+          setRegistrationUnavailableReason('sold_out');
+          return;
+        }
         throw new Error(result.message || 'Gagal menyimpan pendaftaran');
       }
 
@@ -377,6 +394,50 @@ export default function RegistrationPage() {
     friend: t('Teman', 'Friend'),
     other: t('Lainnya', 'Other'),
   };
+
+  if (registrationUnavailableReason) {
+    const isSoldOut = registrationUnavailableReason === 'sold_out';
+
+    return (
+      <Template>
+        <main>
+          <section className="relative flex min-h-[78vh] items-center overflow-hidden bg-[var(--ink)] text-white">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, rgba(16, 27, 53, 0.9) 0%, rgba(16, 27, 53, 0.65) 55%, rgba(16, 27, 53, 0.35) 100%), url('/assets/syd-banner-2.jpeg')",
+              }}
+            />
+            <div className="wrap relative z-10 py-28 md:py-36">
+              <p className="eyebrow mb-4 text-[var(--sky)]">
+                {isSoldOut
+                  ? t('Pendaftaran sudah habis', 'Registration is sold out')
+                  : t('Pendaftaran sudah ditutup', 'Registration is closed')}
+              </p>
+              <h1 className="max-w-4xl text-4xl font-black leading-tight tracking-[-.055em] md:text-6xl">
+                {isSoldOut
+                  ? t('Kuota pendaftaran telah terpenuhi.', 'All registration spots are full.')
+                  : t('Pendaftaran untuk acara ini telah ditutup.', 'Registration for this event has closed.')}
+              </h1>
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
+                {isSoldOut
+                  ? t(
+                      'Terima kasih atas antusiasme Anda. Sampai jumpa di garis start.',
+                      'Thank you for your enthusiasm. See you at the starting line.',
+                    )
+                  : t(
+                      'Terima kasih atas antusiasme Anda. Sampai jumpa di acara Share Your Distance.',
+                      'Thank you for your enthusiasm. We look forward to seeing you at Share Your Distance.',
+                    )}
+              </p>
+            </div>
+          </section>
+        </main>
+      </Template>
+    );
+  }
 
   return (
     <Template>

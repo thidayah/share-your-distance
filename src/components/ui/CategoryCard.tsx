@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import { TypesCategory } from '@/types/database';
+import { isCategorySoldOut } from '@/lib/registrationAvailability';
 
 interface CategoryCardProps {
   item: TypesCategory;
   index: number;
   className?: string;
+  registrationClosed?: boolean;
 }
 
-export default function CategoryCard({ item }: CategoryCardProps) {
-  const isClosed = item.max_participants
-    ? (item.current_participants ?? 0) >= item.max_participants
-    : false;
+export default function CategoryCard({ item, registrationClosed = false }: CategoryCardProps) {
+  const isSoldOut = isCategorySoldOut(item);
 
   return (
     <div
@@ -60,23 +60,22 @@ export default function CategoryCard({ item }: CategoryCardProps) {
 
       {/* CTA Button */}
       <div className="text-center">
-        {isClosed ? (
-          <button
-            disabled
-            className="btn w-full bg-neutral-200 text-neutral-500 cursor-not-allowed font-bold"
-          >
-            Pendaftaran Ditutup
-          </button>
-        ) : (
-          <Link
-            href={`/register/${item.id}`}
-            className={`btn w-full font-extrabold ${
-              item.recommended ? 'lime' : 'dark'
-            }`}
-          >
-            Daftar Sekarang ↗
-          </Link>
-        )}
+        <Link
+          href={`/register/${item.id}`}
+          className={`btn w-full font-extrabold ${
+            isSoldOut || registrationClosed
+              ? 'bg-neutral-200 text-neutral-600'
+              : item.recommended
+                ? 'lime'
+                : 'dark'
+          }`}
+        >
+          {registrationClosed
+            ? 'Pendaftaran Ditutup'
+            : isSoldOut
+              ? 'Kuota Penuh'
+              : 'Daftar Sekarang ↗'}
+        </Link>
       </div>
     </div>
   );
