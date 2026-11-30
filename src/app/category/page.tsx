@@ -2,14 +2,15 @@ import { redirect } from "next/navigation";
 import { categoryService } from "@/lib/supabase/service/categories/services";
 import Template from "@/components/layout/Template";
 import CategoryCard from "@/components/ui/CategoryCard";
+import { isRegistrationClosed } from "@/lib/registrationAvailability";
 
 // Kategori bisa berubah dari admin, jadi keputusan redirect harus dicek per request.
 export const dynamic = "force-dynamic";
 
 export default async function CategoryPage() {
+  const registrationClosed = isRegistrationClosed();
   const categories = await categoryService.getActive();
 
-  // Satu kategori aktif → langsung ke form registrasi tanpa halaman pemilihan.
   if (categories.length === 1) {
     redirect(`/register/${categories[0].id}`);
   }
@@ -32,7 +33,12 @@ export default async function CategoryPage() {
           {/* Categories Grid */}
           <div className="flex flex-wrap justify-center gap-8 max-w-5xl mx-auto mb-16">
             {categories.map((category, index) => (
-              <CategoryCard key={category.id || index} item={category} index={index} />
+              <CategoryCard
+                key={category.id || index}
+                item={category}
+                index={index}
+                registrationClosed={registrationClosed}
+              />
             ))}
           </div>
 

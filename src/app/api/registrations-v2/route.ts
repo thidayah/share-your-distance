@@ -8,6 +8,7 @@ import { RegistrationCreateInput } from '@/lib/supabase/service/registrations/ty
 import { registrationService as emailService } from '@/lib/email/registration-service';
 import { isValidStravaUrl } from '@/lib/strava';
 import { normalizeIndonesianPhone } from '@/lib/phone';
+import { isCategorySoldOut, isRegistrationClosed } from '@/lib/registrationAvailability';
 
 const REGISTRATION_TABLE = 'syd_registrations';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -77,6 +78,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { status: false, message: 'Invalid registration data' },
       { status: 400 },
+    );
+  }
+
+  if (isRegistrationClosed()) {
+    return NextResponse.json(
+      {
+        status: false,
+        code: 'REGISTRATION_CLOSED',
+        message: 'Registration closed three days before the event',
+      },
+      { status: 403 },
     );
   }
 
@@ -156,12 +168,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      category.max_participants !== null
-      && (category.current_participants ?? 0) >= category.max_participants
-    ) {
+    if (isCategorySoldOut(category)) {
       return NextResponse.json(
-        { status: false, message: 'This category is full. Please select another category.' },
+        {
+          status: false,
+          code: 'CATEGORY_SOLD_OUT',
+          message: 'This category is full. Please select another category.',
+        },
         { status: 409 },
       );
     }
