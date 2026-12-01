@@ -204,10 +204,10 @@ export default function HeroSection() {
 
       {/* Bottom Values Ribbon */}
       <div className="hero-values border-t border-white/15">
-        <div className="wrap flex flex-wrap justify-between gap-3 py-4 text-xs font-bold uppercase tracking-wider text-white/70">
-          <span>One Team.</span>
-          <span>Four Runners.</span>
-          <span>One Shared Distance.</span>
+        <div className="wrap flex flex-wrap justify-between gap-x-2 gap-y-2 py-4 text-[10px] font-bold uppercase tracking-[0.04em] text-white/70 sm:text-[11px] md:gap-3 md:text-xs md:tracking-wider">
+          <span className="whitespace-nowrap">One Team.</span>
+          <span className="whitespace-nowrap">Four Runners.</span>
+          <span className="whitespace-nowrap">One Shared Distance.</span>
         </div>
       </div>
     </section>
