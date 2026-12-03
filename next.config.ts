@@ -7,6 +7,15 @@ const retiredPages = ["/about", "/contact", "/privacy-policy", "/terms-of-servic
 const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "biyurtytnwlmxuninybb.supabase.co",
+        pathname: "/storage/v1/object/public/syd-images/**",
+      },
+    ],
+  },
   async redirects() {
     return [
       { source: "/faq", destination: "/", permanent: false },

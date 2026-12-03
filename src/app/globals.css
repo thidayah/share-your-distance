@@ -528,6 +528,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   text-transform: uppercase;
 }
 
+.sponsor-featured {
+  border-style: solid;
+  border-color: var(--ink);
+  background-color: var(--ink);
+}
+
 @media (max-width: 760px) {
   .wrap {
     width: min(calc(100% - 32px), 560px);

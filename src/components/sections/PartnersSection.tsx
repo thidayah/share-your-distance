@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useLanguage } from '@/lib/i18n';
 import { WHATSAPP_URL } from '@/data/siteLinks';
 
@@ -21,7 +22,15 @@ export default function PartnersSection() {
           </a>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="sponsor">{t('Slot sponsor', 'Sponsor slot')}</div>
+          <div className="sponsor sponsor-featured">
+            <Image
+              src="https://biyurtytnwlmxuninybb.supabase.co/storage/v1/object/public/syd-images/eiger-act-logo.png?v=20261203"
+              alt="Eiger Act"
+              width={200}
+              height={60}
+              className="h-auto w-[min(100%,200px)] object-contain"
+            />
+          </div>
           <div className="sponsor">{t('Slot sponsor', 'Sponsor slot')}</div>
           <div className="sponsor">{t('Slot sponsor', 'Sponsor slot')}</div>
           <div className="sponsor">{t('Slot sponsor', 'Sponsor slot')}</div>
