@@ -209,7 +209,9 @@ export async function POST(request: NextRequest) {
 
     if (transactionError) throw transactionError;
 
-    const finalRegistration = updatedRegistration || await registrationService.getByExternalOrderId(notification.order_id);
+    const finalRegistration = updatedRegistration
+      ? { ...registration, ...updatedRegistration }
+      : await registrationService.getByExternalOrderId(notification.order_id);
     if (!finalRegistration) throw new Error('Registration disappeared while processing notification');
 
     if (
