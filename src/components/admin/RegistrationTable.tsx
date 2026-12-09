@@ -64,6 +64,7 @@ export default function RegistrationsTable({
     switch (status) {
       case 'paid': return 'bg-green-100 text-green-800'
       case 'pending': return 'bg-yellow-100 text-yellow-800'
+      case 'expired': return 'bg-orange-100 text-orange-800'
       case 'failed': return 'bg-red-100 text-red-800'
       case 'refunded': return 'bg-blue-100 text-blue-800'
       case 'cancelled': return 'bg-gray-100 text-gray-800'
@@ -75,6 +76,7 @@ export default function RegistrationsTable({
     switch (status) {
       case 'paid': return 'mdi:check-circle'
       case 'pending': return 'mdi:clock-outline'
+      case 'expired': return 'mdi:block-helper'
       case 'failed': return 'mdi:close-circle'
       case 'refunded': return 'mdi:cash-refund'
       case 'cancelled': return 'mdi:cancel'
@@ -96,6 +98,7 @@ export default function RegistrationsTable({
   const statusOptions = [
     { value: 'pending', label: 'Pending', icon: 'mdi:clock-outline', color: 'text-yellow-600' },
     { value: 'paid', label: 'Paid', icon: 'mdi:check-circle', color: 'text-green-600' },
+    { value: 'expired', label: 'Expired', icon: 'mdi:block-helper', color: 'text-orange-600' },
     { value: 'failed', label: 'Failed', icon: 'mdi:close-circle', color: 'text-red-600' },
     { value: 'refunded', label: 'Refunded', icon: 'mdi:cash-refund', color: 'text-blue-600' },
     { value: 'cancelled', label: 'Cancelled', icon: 'mdi:cancel', color: 'text-gray-600' }
