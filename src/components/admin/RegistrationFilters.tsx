@@ -30,6 +30,7 @@ export default function RegistrationFilters({
     { value: '', label: 'All Status' },
     { value: 'pending', label: 'Pending' },
     { value: 'paid', label: 'Paid' },
+    { value: 'expired', label: 'Expired' },
     { value: 'failed', label: 'Failed' },
     { value: 'refunded', label: 'Refunded' },
     { value: 'cancelled', label: 'Cancelled' }
