@@ -8,7 +8,6 @@ import { isRegistrationClosed } from "@/lib/registrationAvailability";
 export const dynamic = "force-dynamic";
 
 export default async function CategoryPage() {
-  const registrationClosed = isRegistrationClosed();
   const categories = await categoryService.getActive();
 
   if (categories.length === 1) {
@@ -37,7 +36,7 @@ export default async function CategoryPage() {
                 key={category.id || index}
                 item={category}
                 index={index}
-                registrationClosed={registrationClosed}
+                registrationClosed={isRegistrationClosed(category.registration_closes_at)}
               />
             ))}
           </div>

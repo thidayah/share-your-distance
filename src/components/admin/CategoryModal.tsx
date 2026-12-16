@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { CategoryCreate } from '@/lib/supabase/service/categories/types'
 
 interface Category {
@@ -13,6 +13,7 @@ interface Category {
   recommended?: boolean
   is_active?: boolean
   max_participants?: number
+  registration_closes_at?: string | null
   display_order?: number
   features: string[]
 }
@@ -24,13 +25,50 @@ interface CategoryModalProps {
   loading: boolean
 }
 
+function formatWibDateTime(value: string | null | undefined): string {
+  if (!value) return '';
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+}
+
+function parseWibDateTime(value: string): string | null {
+  if (!value) return null;
+
+  const date = new Date(`${value}:00+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 export default function CategoryModal({
   category,
   onSubmit,
   onClose,
   loading
 }: CategoryModalProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => category ? {
+    name: category.name,
+    description: category.description,
+    price: category.price,
+    distance: category.distance,
+    image_url: category.image_url || '',
+    recommended: category.recommended || false,
+    is_active: category.is_active || false,
+    max_participants: category.max_participants || 0,
+    registration_closes_at: formatWibDateTime(category.registration_closes_at),
+  } : {
     name: '',
     description: '',
     price: 0,
@@ -39,29 +77,12 @@ export default function CategoryModal({
     recommended: false,
     is_active: false,
     max_participants: 0,
+    registration_closes_at: '',
   })
 
-  const [features, setFeatures] = useState<string[]>([''])
-
-  useEffect(() => {
-    if (category) {
-      setFormData({
-        name: category.name,
-        description: category.description,
-        price: category.price,
-        distance: category.distance,
-        image_url: category.image_url || '',
-        recommended: category.recommended || false,
-        is_active: category.is_active || false,
-        max_participants: category.max_participants || 0,
-      })
-      setFeatures(
-        category.features.length > 0
-          ? category.features
-          : ['']
-      )
-    }
-  }, [category])
+  const [features, setFeatures] = useState<string[]>(
+    category?.features.length ? category.features : [''],
+  )
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -69,7 +90,10 @@ export default function CategoryModal({
     // Filter out empty features
     const nonEmptyFeatures = features.filter(feature => feature.trim() !== '')
 
-    onSubmit(formData, nonEmptyFeatures)
+    onSubmit({
+      ...formData,
+      registration_closes_at: parseWibDateTime(formData.registration_closes_at),
+    }, nonEmptyFeatures)
   }
 
   const addFeature = () => {
@@ -148,6 +172,20 @@ export default function CategoryModal({
                 onChange={(e) => setFormData(prev => ({ ...prev, max_participants: parseInt(e.target.value) || 0 }))}
                 className="w-full px-3 py-2 text-zinc-700  border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-transparent"
               />
+            </div>
+
+            <div>
+              <label htmlFor="registration-closes-at" className="block text-sm font-medium text-zinc-700 mb-1">
+                Registration Closes (WIB)
+              </label>
+              <input
+                id="registration-closes-at"
+                type="datetime-local"
+                value={formData.registration_closes_at}
+                onChange={(e) => setFormData(prev => ({ ...prev, registration_closes_at: e.target.value }))}
+                className="w-full px-3 py-2 text-zinc-700 border border-zinc-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:border-transparent"
+              />
+              <p className="mt-1 text-xs text-zinc-500">Leave blank for no scheduled closing time.</p>
             </div>
 
           </div>

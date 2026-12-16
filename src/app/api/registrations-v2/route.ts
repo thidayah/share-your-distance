@@ -81,17 +81,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (isRegistrationClosed()) {
-    return NextResponse.json(
-      {
-        status: false,
-        code: 'REGISTRATION_CLOSED',
-        message: 'Registration closed three days before the event',
-      },
-      { status: 403 },
-    );
-  }
-
   const categoryId = readString(payload, 'category_id', 64);
   const fullName = readString(payload, 'full_name', 255);
   const email = readString(payload, 'email', 255)?.toLowerCase();
@@ -155,7 +144,7 @@ export async function POST(request: NextRequest) {
   try {
     const { data: category, error: categoryError } = await supabaseServer
       .from('syd_categories')
-      .select('id, name, price, is_active, max_participants, current_participants')
+      .select('id, name, price, is_active, max_participants, current_participants, registration_closes_at')
       .eq('id', categoryId)
       .eq('is_active', true)
       .maybeSingle();
@@ -165,6 +154,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { status: false, message: 'Invalid or inactive category selected' },
         { status: 400 },
+      );
+    }
+
+    if (isRegistrationClosed(category.registration_closes_at)) {
+      return NextResponse.json(
+        {
+          status: false,
+          code: 'REGISTRATION_CLOSED',
+          message: 'Registration is closed for this category',
+        },
+        { status: 403 },
       );
     }
 

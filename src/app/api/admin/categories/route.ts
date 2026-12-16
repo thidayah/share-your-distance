@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { categoryService } from '@/lib/supabase/service/categories/services'
 import { getCurrentAdmin } from '@/lib/admin-session'
 
+function hasValidRegistrationClosingTime(value: unknown): boolean {
+  return value === undefined
+    || value === null
+    || (typeof value === 'string' && Number.isFinite(Date.parse(value)))
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!await getCurrentAdmin()) {
@@ -12,6 +18,13 @@ export async function POST(request: NextRequest) {
     }
 
     const { category_data, features } = await request.json()
+
+    if (!hasValidRegistrationClosingTime(category_data.registration_closes_at)) {
+      return NextResponse.json(
+        { success: false, message: 'Registration closing time must be a valid date and time' },
+        { status: 400 }
+      )
+    }
 
     const requiredFields = ['name', 'description', 'price', 'distance'];
 

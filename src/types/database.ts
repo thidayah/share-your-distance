@@ -9,6 +9,7 @@ export interface TypesCategory {
   recommended: boolean | null;
   max_participants: number | null;
   current_participants: number | null;
+  registration_closes_at: string | null;
   is_active: boolean | null;
   features: string[];
   display_order: number | null;

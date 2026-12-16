@@ -1,12 +1,19 @@
 import type { TypesCategory } from '@/types/database';
 
-const EVENT_STARTS_AT = Date.parse('2026-12-19T06:00:00+07:00');
-const REGISTRATION_CLOSES_AT = EVENT_STARTS_AT - 3 * 24 * 60 * 60 * 1000;
-
 export type RegistrationUnavailableReason = 'sold_out' | 'registration_closed';
 
-export function isRegistrationClosed(now = Date.now()): boolean {
-  return now >= REGISTRATION_CLOSES_AT;
+export function isRegistrationClosed(
+  registrationClosesAt: string | null,
+  now = Date.now(),
+): boolean {
+  if (!registrationClosesAt) return false;
+
+  const closingTime = Date.parse(registrationClosesAt);
+  if (!Number.isFinite(closingTime)) {
+    throw new Error('Invalid registration closing timestamp');
+  }
+
+  return now >= closingTime;
 }
 
 export function isCategorySoldOut(

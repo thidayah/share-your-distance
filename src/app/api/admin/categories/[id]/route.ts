@@ -6,6 +6,12 @@ interface Context {
   params: Promise<{ id: string }>
 }
 
+function hasValidRegistrationClosingTime(value: unknown): boolean {
+  return value === undefined
+    || value === null
+    || (typeof value === 'string' && Number.isFinite(Date.parse(value)))
+}
+
 export async function GET(_request: NextRequest, context: Context) {
   try {
     if (!await getCurrentAdmin()) {
@@ -62,6 +68,13 @@ export async function PUT(request: NextRequest, context: Context) {
 
     const { id } = await context.params
     const { category_data, features } = await request.json()
+
+    if (!hasValidRegistrationClosingTime(category_data.registration_closes_at)) {
+      return NextResponse.json(
+        { success: false, message: 'Registration closing time must be a valid date and time' },
+        { status: 400 }
+      )
+    }
 
     const requiredFields = ['name', 'description', 'price', 'distance'];
 
