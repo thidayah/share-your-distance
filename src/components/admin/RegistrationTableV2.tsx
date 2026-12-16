@@ -66,6 +66,7 @@ export default function RegistrationsTableV2({
     switch (status) {
       case 'paid': return 'bg-green-100 text-green-800'
       case 'pending': return 'bg-yellow-100 text-yellow-800'
+      case 'expired': return 'bg-orange-100 text-orange-800'
       case 'failed': return 'bg-red-100 text-red-800'
       case 'refunded': return 'bg-blue-100 text-blue-800'
       case 'cancelled': return 'bg-gray-100 text-gray-800'
@@ -77,6 +78,7 @@ export default function RegistrationsTableV2({
     switch (status) {
       case 'paid': return 'mdi:check-circle'
       case 'pending': return 'mdi:clock-outline'
+      case 'expired': return 'mdi:block-helper'
       case 'failed': return 'mdi:close-circle'
       case 'refunded': return 'mdi:cash-refund'
       case 'cancelled': return 'mdi:cancel'
@@ -98,6 +100,7 @@ export default function RegistrationsTableV2({
   const statusOptions = [
     { value: 'pending', label: 'Pending', icon: 'mdi:clock-outline', color: 'text-yellow-600' },
     { value: 'paid', label: 'Paid', icon: 'mdi:check-circle', color: 'text-green-600' },
+    { value: 'expired', label: 'Expired', icon: 'mdi:block-helper', color: 'text-orange-600' },
     // { value: 'failed', label: 'Failed', icon: 'mdi:close-circle', color: 'text-red-600' },
     // { value: 'refunded', label: 'Refunded', icon: 'mdi:cash-refund', color: 'text-blue-600' },
     { value: 'cancelled', label: 'Cancelled', icon: 'mdi:cancel', color: 'text-gray-600' }
@@ -123,9 +126,6 @@ export default function RegistrationsTableV2({
                   Payment
                 </th>
                 {/* <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
-                  Bib Number
-                </th> */}
-                {/* <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
                   Registered
                 </th> */}
                 <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
@@ -137,7 +137,7 @@ export default function RegistrationsTableV2({
             <tbody className="bg-white divide-y divide-zinc-200">
               {loading && (
                 <tr>
-                  <td colSpan={6} className="bg-white rounded-lg border border-zinc-00 shadow-sm p-8 text-center">
+                  <td colSpan={6} className="p-8 text-center">
                     <div className="flex justify-center">
                       <Icon icon="svg-spinners:ring-resize" className=" size-8 text-zinc-600" />
                     </div>
@@ -155,7 +155,7 @@ export default function RegistrationsTableV2({
                   {/* Registration Number */}
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-zinc-900">
-                      {registration.unique_code}
+                      {registration.registration_number}
                     </div>
                     <div className="text-xs text-zinc-500">
                       {/* ID: {registration.id.substring(0, 8)}... */}
@@ -224,18 +224,6 @@ export default function RegistrationsTableV2({
                       {formatCurrency(registration.total_amount)}
                     </div>
                   </td>
-
-                  {/* Bib Number */}
-                  {/* <td className="px-6 py-4 whitespace-nowrap">
-                    {registration.bib_number ? (
-                      <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                        <Icon icon="mdi:numeric" className="h-4 w-4 mr-1" />
-                        {registration.bib_number}
-                      </div>
-                    ) : (
-                      <span className="text-sm text-zinc-400">Not assigned</span>
-                    )}
-                  </td> */}
 
                   {/* Registration Date */}
                   {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-500">

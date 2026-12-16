@@ -1,10 +1,5 @@
 import { Icon } from "@iconify/react"
 
-interface CategoryFeature {
-  feature: string
-  display_order: number
-}
-
 interface Category {
   id: string
   name: string
@@ -15,12 +10,10 @@ interface Category {
   recommended?: boolean
   is_active?: boolean
   max_participants?: number
+  registration_closes_at?: string | null
   current_participants?: number
-  min_age?: number
-  max_age?: number
-  health_warning?: string
   display_order?: number
-  category_features: CategoryFeature[]
+  features: string[]
 }
 
 interface CategoriesTableProps {
@@ -41,6 +34,15 @@ export default function CategoriesTable({
       style: 'currency',
       currency: 'IDR'
     }).format(price)
+  }
+
+  const formatRegistrationClose = (value?: string | null) => {
+    if (!value) return '—'
+    return new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Jakarta',
+    }).format(new Date(value))
   }
 
   // if (categories.length === 0) {
@@ -70,6 +72,9 @@ export default function CategoriesTable({
               <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
                 Participants
               </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
+                Registration Closes (WIB)
+              </th>
               {/* <th className="px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">
                 Age Range
               </th> */}
@@ -87,7 +92,7 @@ export default function CategoriesTable({
           <tbody className="bg-white divide-y divide-zinc-200">
             {loading && (
                 <tr>
-                  <td colSpan={7} className="bg-white rounded-lg border border-zinc-00 shadow-sm p-8 text-center">
+                  <td colSpan={8} className="p-8 text-center">
                     <div className="flex justify-center">
                       <Icon icon="svg-spinners:ring-resize" className=" size-8 text-zinc-600" />
                     </div>
@@ -97,7 +102,7 @@ export default function CategoriesTable({
               )}
             {!loading && !categories.length && (
               <tr>
-                <td colSpan={7} className=" text-center px-6 py-4 whitespace-nowrap text-sm text-zinc-900">No Data</td>
+                <td colSpan={8} className=" text-center px-6 py-4 whitespace-nowrap text-sm text-zinc-900">No Data</td>
               </tr>
             )}
             {!loading && categories.map((category) => (
@@ -135,13 +140,10 @@ export default function CategoriesTable({
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-900">
                   {category.current_participants || 0} / {category.max_participants || '∞'}
                 </td>
-                {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-900">
-                  {category.min_age && category.max_age 
-                    ? `${category.min_age}-${category.max_age} yrs`
-                    : 'Any'
-                  }
-                </td> */}
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-900">
+                  {formatRegistrationClose(category.registration_closes_at)}
+                </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                     (category.current_participants || 0) < (category.max_participants || Infinity)
                       ? 'bg-green-100 text-green-800'

@@ -4,7 +4,6 @@ interface FilterState {
   category_id: string;
   start_date: string;
   end_date: string;
-  has_bib: string;
 }
 
 interface CategoriesState {
@@ -31,6 +30,7 @@ export default function RegistrationFiltersV2({
     { value: '', label: 'All Status' },
     { value: 'pending', label: 'Pending' },
     { value: 'paid', label: 'Paid' },
+    { value: 'expired', label: 'Expired' },
     // { value: 'failed', label: 'Failed' },
     // { value: 'refunded', label: 'Refunded' },
     { value: 'cancelled', label: 'Cancelled' }
