@@ -16,6 +16,7 @@ interface Category {
   recommended?: boolean
   is_active?: boolean
   max_participants?: number
+  registration_closes_at?: string | null
   current_participants?: number
   display_order?: number
   features: string[]

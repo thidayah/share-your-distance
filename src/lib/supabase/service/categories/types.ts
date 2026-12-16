@@ -8,6 +8,7 @@ export interface CategoryCreate {
   recommended?: boolean;
   is_active?: boolean;
   max_participants?: number | null;
+  registration_closes_at?: string | null;
   display_order?: number;
 }
 

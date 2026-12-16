@@ -125,7 +125,7 @@ export default function RegistrationPage() {
           console.error('Error fetching category:', error);
         } else {
           setCategory(data);
-          if (isRegistrationClosed()) {
+          if (isRegistrationClosed(data.registration_closes_at)) {
             setRegistrationUnavailableReason('registration_closed');
           } else if (isCategorySoldOut(data)) {
             setRegistrationUnavailableReason('sold_out');
