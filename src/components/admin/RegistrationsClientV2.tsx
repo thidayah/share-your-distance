@@ -206,7 +206,7 @@ export default function RegistrationsClientV2() {
     }).formatToParts(date)
     const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''
 
-    return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}:${part('second')}+07:00`
+    return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}:${part('second')}`
   }
 
   const escapeCsvCell = (value: string | number) => {
