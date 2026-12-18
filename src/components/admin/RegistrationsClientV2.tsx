@@ -5,6 +5,7 @@ import { Registration } from "@/lib/supabase/service/registrations/types"
 import RegistrationFiltersV2 from "./RegistrationFiltersV2"
 import RegistrationsTableV2 from "./RegistrationTableV2"
 import { normalizePhone } from "@/utils"
+import { toast } from 'react-toastify'
 
 interface FilterState {
   search: string;
@@ -109,13 +110,36 @@ export default function RegistrationsClientV2() {
 
   const fetchExport = async () => {
     try {
-      const response = await fetch(`/api/admin/registrations-v2?limit=1000`)
-      const result = await response.json()
-      if (response.ok) {
-        exportToCSV(result.data.items || [])
+      const queryParams = new URLSearchParams()
+      Object.entries(filters).forEach(([key, value]) => {
+        if (key !== 'page' && key !== 'limit' && value) {
+          queryParams.set(key, value.toString())
+        }
+      })
+      queryParams.set('limit', '1000')
+
+      const allRegistrations: Registration[] = []
+      let totalPages = 1
+      for (let page = 1; page <= totalPages; page += 1) {
+        queryParams.set('page', page.toString())
+        const response = await fetch(`/api/admin/registrations-v2?${queryParams}`)
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Failed to fetch registrations for export')
+        }
+        if (!Array.isArray(result.data?.items) || !Number.isInteger(result.data?.totalPages)) {
+          throw new Error('Invalid registration export response')
+        }
+
+        allRegistrations.push(...result.data.items)
+        totalPages = result.data.totalPages
       }
+
+      exportToCSV(allRegistrations)
     } catch (error) {
       console.error('Error fetching export:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to export registrations')
     }
   }
 
@@ -190,31 +214,44 @@ export default function RegistrationsClientV2() {
     return age
   }
 
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleString('id-ID', {
-      day: 'numeric',
-      month: 'short',
+  const formatCsvTimestamp = (dateString: string) => {
+    const date = new Date(dateString)
+    if (Number.isNaN(date.getTime())) return ''
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
       year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'Asia/Jakarta',
-    })
+      second: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date)
+    const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''
+
+    return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}:${part('second')}`
+  }
+
+  const escapeCsvCell = (value: string | number) => {
+    return `"${String(value).replace(/"/g, '""')}"`
   }
 
   const exportToCSV = (data: Registration[]) => {
-    // Simple CSV export
     const headers = [
       'Registration Number',
       'Full Name',
       'Email',
       'Phone',
+      'Instagram',
+      'Strava',
       'Age',
       'Gender',
       'Event',
-      'Registration Date',
+      'Registration Date (WIB)',
       'Payment Status',
       'Payment Amount',
-      'Payment Date',
+      'Payment Date (WIB)',
       'Emergency Contact',
       'Emergency Phone',
       'Emergency Relationship'
@@ -225,28 +262,30 @@ export default function RegistrationsClientV2() {
       p.full_name,
       p.email,
       normalizePhone(p.phone),
+      p.instagram || '',
+      p.strava_url || '',
       calculateAge(p.date_of_birth),
       p.gender ? p.gender.charAt(0).toUpperCase() + p.gender.slice(1) : '',
       p.category?.name || '',
-      formatDateTime(p.created_at),
+      formatCsvTimestamp(p.created_at),
       p.payment_status.toUpperCase(),
       p.total_amount,
-      p.payment_date ? formatDateTime(p.payment_date) : '',
+      p.payment_date ? formatCsvTimestamp(p.payment_date) : '',
       p.emergency_contact_name || '',
       normalizePhone(p.emergency_contact_phone) || '',
       p.emergency_contact_relationship || ''
     ])
 
     const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n')
+      headers.map(escapeCsvCell).join(','),
+      ...rows.map(row => row.map(escapeCsvCell).join(','))
+    ].join('\r\n')
 
-    const blob = new Blob([csvContent], { type: 'text/xls' })
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `Registrations_${new Date().toISOString().split('T')[0]}.xls`
+    a.download = `Registrations_${new Date().toISOString().split('T')[0]}.csv`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
