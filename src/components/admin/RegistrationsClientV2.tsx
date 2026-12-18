@@ -5,6 +5,7 @@ import { Registration } from "@/lib/supabase/service/registrations/types"
 import RegistrationFiltersV2 from "./RegistrationFiltersV2"
 import RegistrationsTableV2 from "./RegistrationTableV2"
 import { normalizePhone } from "@/utils"
+import { toast } from 'react-toastify'
 
 interface FilterState {
   search: string;
@@ -109,13 +110,36 @@ export default function RegistrationsClientV2() {
 
   const fetchExport = async () => {
     try {
-      const response = await fetch(`/api/admin/registrations-v2?limit=1000`)
-      const result = await response.json()
-      if (response.ok) {
-        exportToCSV(result.data.items || [])
+      const queryParams = new URLSearchParams()
+      Object.entries(filters).forEach(([key, value]) => {
+        if (key !== 'page' && key !== 'limit' && value) {
+          queryParams.set(key, value.toString())
+        }
+      })
+      queryParams.set('limit', '1000')
+
+      const allRegistrations: Registration[] = []
+      let totalPages = 1
+      for (let page = 1; page <= totalPages; page += 1) {
+        queryParams.set('page', page.toString())
+        const response = await fetch(`/api/admin/registrations-v2?${queryParams}`)
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Failed to fetch registrations for export')
+        }
+        if (!Array.isArray(result.data?.items) || !Number.isInteger(result.data?.totalPages)) {
+          throw new Error('Invalid registration export response')
+        }
+
+        allRegistrations.push(...result.data.items)
+        totalPages = result.data.totalPages
       }
+
+      exportToCSV(allRegistrations)
     } catch (error) {
       console.error('Error fetching export:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to export registrations')
     }
   }
 
