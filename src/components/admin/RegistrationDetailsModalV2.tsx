@@ -25,7 +25,8 @@ export default function RegistrationDetailsModalV2({ registration, onClose }: Re
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'Asia/Jakarta',
     })
   }
 

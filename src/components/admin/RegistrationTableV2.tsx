@@ -45,7 +45,8 @@ export default function RegistrationsTableV2({
       month: 'short',
       year: 'numeric',
       hour: 'numeric',
-      minute: 'numeric'
+      minute: 'numeric',
+      timeZone: 'Asia/Jakarta',
     })
   }
 

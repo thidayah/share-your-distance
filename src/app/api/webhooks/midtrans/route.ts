@@ -68,6 +68,14 @@ function preserveFinalPayment(current: PaymentStatus, incoming: PaymentStatus): 
   return incoming;
 }
 
+function parseMidtransTimestamp(value: string): Date {
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
+  const normalizedValue = hasTimezone
+    ? value
+    : `${value.replace(' ', 'T')}+07:00`;
+  return new Date(normalizedValue);
+}
+
 function parseNotification(value: Record<string, unknown>): MidtransNotification | null {
   const { order_id, status_code, gross_amount, signature_key, transaction_status } = value;
   if (
@@ -160,7 +168,7 @@ export async function POST(request: NextRequest) {
 
     const effectiveStatus = preserveFinalPayment(registration.payment_status, incomingStatus);
     const paymentDateValue = notification.settlement_time || notification.transaction_time;
-    const paymentDate = paymentDateValue ? new Date(paymentDateValue) : null;
+    const paymentDate = paymentDateValue ? parseMidtransTimestamp(paymentDateValue) : null;
     if (paymentDate && Number.isNaN(paymentDate.getTime())) {
       return NextResponse.json({ status: false, message: 'Invalid transaction time' }, { status: 400 });
     }

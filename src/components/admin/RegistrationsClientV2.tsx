@@ -196,7 +196,8 @@ export default function RegistrationsClientV2() {
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: 'Asia/Jakarta',
     })
   }
 
